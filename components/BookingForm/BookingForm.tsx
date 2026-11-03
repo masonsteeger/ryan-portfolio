@@ -51,7 +51,7 @@ interface Artist {
   workingDays: Day[];
 }
 
-const RESERVATION_WINDOW_MS = 15 * 1000;
+const RESERVATION_WINDOW_MS = 15 * 60 * 1000;
 
 function Loading() {
   return (
