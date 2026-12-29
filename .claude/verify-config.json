@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "match": [
+        "**/*.ts",
+        "**/*.tsx"
+      ],
+      "command": "npm run lint"
+    }
+  ]
+}

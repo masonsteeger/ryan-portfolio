@@ -1,0 +1,38 @@
+{
+  "gates": [
+    {
+      "seq": 1,
+      "gate": 1,
+      "decision": "approved",
+      "at": "2026-11-23T20:33:05.733Z",
+      "artifact": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/runs/2026-11-23T20-31-18/decisions.md",
+      "artifactSha256": "64f60f199afec93cc93a1b5965ea89e5a7fe550b00e8a2333e17381111b48eeb"
+    },
+    {
+      "seq": 2,
+      "gate": 2,
+      "decision": "changes_requested",
+      "at": "2026-11-23T20:35:01.570Z",
+      "artifact": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/runs/2026-11-23T20-31-18/tasks.yaml",
+      "artifactSha256": "2003570925e74bf87ac74d557f3347c66345d10818683dbb97bb3dd11f8b099e",
+      "note": "Drop deletion of app/gallery/Gallery.module.scss from S2.1; coder has no delete tool. File cleaned up separately."
+    },
+    {
+      "seq": 3,
+      "gate": 2,
+      "decision": "approved",
+      "at": "2026-11-23T20:35:34.422Z",
+      "artifact": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/runs/2026-11-23T20-31-18/tasks.yaml",
+      "artifactSha256": "e4939162e0d9d5dd5faaae51d8409c64de6af1a7dd767132f868149440b353c7",
+      "maxConcurrency": 1
+    },
+    {
+      "seq": 4,
+      "gate": 3,
+      "decision": "approved",
+      "at": "2026-11-23T20:38:52.520Z",
+      "artifact": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/runs/2026-11-23T20-31-18/report.md",
+      "artifactSha256": "e9e869a5699fcb43f654ae9fb8cd07a4fd77f5f2db1f5fc92d55beab9fc122b7"
+    }
+  ]
+}
