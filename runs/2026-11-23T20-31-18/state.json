@@ -1,0 +1,236 @@
+{
+  "runDir": "runs/2026-11-23T20-31-18",
+  "tasksYamlPath": "runs/2026-11-23T20-31-18/tasks.yaml",
+  "decisionsPath": "runs/2026-11-23T20-31-18/decisions.md",
+  "maxConcurrency": 1,
+  "tasks": {
+    "S1.1": {
+      "id": "S1.1",
+      "title": "Normalize string and object items in getGalleryImages",
+      "description": "Replace the object-only filter in getGalleryImages with a normalizer that maps string items to { id, src } and passes through valid { id, src } objects, dropping everything else. The fetch call and GalleryImage type stay as they are.",
+      "depends_on": [],
+      "touches": [
+        "utils/getGalleryImages.ts"
+      ],
+      "acceptance_criteria": [
+        "A string item is mapped to { id: <the string with everything from the first '?' onward removed>, src: <the original string> }",
+        "An object item with a string id and a non-empty string src is kept unchanged",
+        "Empty strings, null, numbers, and objects lacking a string id or non-empty string src are dropped",
+        "A non-array response body still yields an empty array",
+        "The POST request still sends JSON body { type: 'gallery', username: process.env.NEXT_PUBLIC_ARTIST_USERNAME } to process.env.NEXT_PUBLIC_FORM_ENDPOINT and still throws when res.ok is false",
+        "The function's return type is still Promise<GalleryImage[]> imported from @/types/Gallery"
+      ],
+      "storyId": "S1",
+      "storyTitle": "Normalize gallery response shape",
+      "status": "done",
+      "attempts": [
+        {
+          "coder": {
+            "taskId": "S1.1",
+            "blocked": false,
+            "files": [
+              {
+                "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts"
+              }
+            ],
+            "summary": "Replaced the object-only isValidGalleryImage filter with a normalizeGalleryItem mapper that turns non-empty strings into { id, src } with the query string stripped from id, passes through objects with a string id and non-empty string src unchanged, and drops everything else. The fetch call, the non-array guard, the GalleryImage import, and the Promise<GalleryImage[]> return type are unchanged.",
+            "unresolved": [
+              "A string that begins with '?' (for example '?x=1') maps to an empty id under the literal spec. It is kept, not dropped, because the spec only drops empty strings. Tell me if such items should be dropped as well."
+            ]
+          },
+          "coderSchemaValid": true,
+          "coderSchemaErrors": [],
+          "reviewer": {
+            "taskId": "S1.1",
+            "pass": true,
+            "acceptanceCriteriaResults": [
+              {
+                "criterion": "A string item is mapped to { id: <the string with everything from the first '?' onward removed>, src: <the original string> }",
+                "met": true,
+                "note": "normalizeGalleryItem finds the first '?' with indexOf and slices before it for id (or uses the whole string if none). It returns src as the original, unmodified string.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "const id = queryIndex === -1 ? item : item.slice(0, queryIndex);"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "return { id, src: item };"
+                  }
+                ]
+              },
+              {
+                "criterion": "An object item with a string id and a non-empty string src is kept unchanged",
+                "met": true,
+                "note": "When id is a string and src is a non-empty string, the original object reference is returned, so it is not copied or altered.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "if (typeof candidate.id === \"string\" && typeof candidate.src === \"string\" && candidate.src !== \"\") {"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "return item as GalleryImage;"
+                  }
+                ]
+              },
+              {
+                "criterion": "Empty strings, null, numbers, and objects lacking a string id or non-empty string src are dropped",
+                "met": true,
+                "note": "An empty string returns null. null and numbers fail both the string check and the truthy-object check, so they fall through to return null. Objects failing the id or src checks also return null. The final filter removes every null.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "if (item === \"\") return null;"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": ".filter((item): item is GalleryImage => item !== null);"
+                  }
+                ]
+              },
+              {
+                "criterion": "A non-array response body still yields an empty array",
+                "met": true,
+                "note": "The guard returns [] before any mapping when the parsed body is not an array.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "if (!Array.isArray(data)) return [];"
+                  }
+                ]
+              },
+              {
+                "criterion": "The POST request still sends JSON body { type: 'gallery', username: process.env.NEXT_PUBLIC_ARTIST_USERNAME } to process.env.NEXT_PUBLIC_FORM_ENDPOINT and still throws when res.ok is false",
+                "met": true,
+                "note": "The fetch targets NEXT_PUBLIC_FORM_ENDPOINT with method POST and the JSON body of type 'gallery' plus the artist username. It throws an Error when res.ok is false.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "const res = await fetch(`${process.env.NEXT_PUBLIC_FORM_ENDPOINT}`, {"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "username: process.env.NEXT_PUBLIC_ARTIST_USERNAME,"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "if (!res.ok) throw new Error(`Gallery request failed with ${res.status}`);"
+                  }
+                ]
+              },
+              {
+                "criterion": "The function's return type is still Promise<GalleryImage[]> imported from @/types/Gallery",
+                "met": true,
+                "note": "GalleryImage is imported from @/types/Gallery and the default export keeps the Promise<GalleryImage[]> return type.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "import { GalleryImage } from \"@/types/Gallery\";"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/utils/getGalleryImages.ts",
+                    "quote": "export default async function getGalleryImages(): Promise<GalleryImage[]> {"
+                  }
+                ]
+              }
+            ],
+            "coherenceNotes": "The diff matches the decisions.md 'Normalize the response shape' decision. It accepts strings and { id, src } objects, drops everything else, keeps GalleryImage as the internal shape, and leaves GalleryPage unchanged. It stays within the browser-fetch constraint and does not touch the endpoint, body, or loader. One minor edge case: a string starting with '?' yields an empty id, which could produce duplicate React keys if several such strings appear. This is unlikely with real signed S3 URLs and does not conflict with any criterion. The open risk about an unconfirmed response envelope remains: a wrapped response still yields an empty array, as the decision documents.",
+            "feedback": ""
+          },
+          "reviewerSchemaValid": true,
+          "reviewerSchemaErrors": []
+        }
+      ],
+      "unverified": [],
+      "scopeDrift": [],
+      "humanFeedback": []
+    },
+    "S2.1": {
+      "id": "S2.1",
+      "title": "Wire app/gallery/page.tsx to GalleryPage",
+      "description": "Rewrite page.tsx to render GalleryPage from @/components/GalleryPage/GalleryPage with no hardcoded array.",
+      "depends_on": [
+        "S1.1"
+      ],
+      "touches": [
+        "app/gallery/page.tsx"
+      ],
+      "acceptance_criteria": [
+        "app/gallery/page.tsx imports GalleryPage from @/components/GalleryPage/GalleryPage and its default export returns <GalleryPage />",
+        "The hardcoded images array of /static/images/portfolio-*.jpg paths is gone from app/gallery/page.tsx",
+        "app/gallery/page.tsx no longer imports ./Gallery.module.scss or ImageContainer"
+      ],
+      "storyId": "S2",
+      "storyTitle": "Render backend images on the gallery page",
+      "status": "done",
+      "attempts": [
+        {
+          "coder": {
+            "taskId": "S2.1",
+            "blocked": false,
+            "files": [
+              {
+                "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/app/gallery/page.tsx"
+              }
+            ],
+            "summary": "Rewrote app/gallery/page.tsx so its default export returns <GalleryPage />, imported from @/components/GalleryPage/GalleryPage. Removed the hardcoded /static/images/portfolio-*.jpg array, the ./Gallery.module.scss import, and the ImageContainer import. Gallery.module.scss was not touched.",
+            "unresolved": []
+          },
+          "coderSchemaValid": true,
+          "coderSchemaErrors": [],
+          "reviewer": {
+            "taskId": "S2.1",
+            "pass": true,
+            "acceptanceCriteriaResults": [
+              {
+                "criterion": "app/gallery/page.tsx imports GalleryPage from @/components/GalleryPage/GalleryPage and its default export returns <GalleryPage />",
+                "met": true,
+                "note": "The file has the exact import from the @/ alias path, and the default export function Gallery returns <GalleryPage /> directly.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/app/gallery/page.tsx",
+                    "quote": "import GalleryPage from \"@/components/GalleryPage/GalleryPage\";"
+                  },
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/app/gallery/page.tsx",
+                    "quote": "export default function Gallery() {\n  return <GalleryPage />;\n}"
+                  }
+                ]
+              },
+              {
+                "criterion": "The hardcoded images array of /static/images/portfolio-*.jpg paths is gone from app/gallery/page.tsx",
+                "met": true,
+                "note": "The file consists only of the single import and the Gallery component. No array, no const declarations, and no /static/images/portfolio-*.jpg strings are present.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/app/gallery/page.tsx",
+                    "quote": "  return <GalleryPage />;"
+                  }
+                ]
+              },
+              {
+                "criterion": "app/gallery/page.tsx no longer imports ./Gallery.module.scss or ImageContainer",
+                "met": true,
+                "note": "The only import in the file is GalleryPage. There is no import of ./Gallery.module.scss and none of ImageContainer.",
+                "evidence": [
+                  {
+                    "path": "/Users/masonsteeger/dev/personal/inkme-booking/ryan-portfolio/app/gallery/page.tsx",
+                    "quote": "import GalleryPage from \"@/components/GalleryPage/GalleryPage\";"
+                  }
+                ]
+              }
+            ],
+            "coherenceNotes": "The diff matches decisions.md: page.tsx renders the client GalleryPage, which keeps the fetch in the browser (compatible with output: export and expiring signed URLs), and follows the app/<route>/page.tsx renders a component pattern with the @/ alias. Leaving Gallery.module.scss in place is consistent with the decision to remove it only if GalleryPage.module.scss fully replaces it, so someone needs to make that call later. The page now depends on the getGalleryImages normalization decision (string or {id, src} items) being implemented in a separate task, and on the open risk about the response envelope being verified against the live endpoint. Neither is visible in this diff.",
+            "feedback": ""
+          },
+          "reviewerSchemaValid": true,
+          "reviewerSchemaErrors": []
+        }
+      ],
+      "unverified": [],
+      "scopeDrift": [],
+      "humanFeedback": []
+    }
+  }
+}

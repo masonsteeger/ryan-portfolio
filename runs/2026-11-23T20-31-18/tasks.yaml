@@ -1,0 +1,32 @@
+user_stories:
+  - id: S1
+    title: Normalize gallery response shape
+    description: getGalleryImages accepts either bare signed-URL strings or { id, src } objects from the backend and returns GalleryImage[] so the page works with the shape the backend actually returns.
+    tasks:
+      - id: S1.1
+        title: Normalize string and object items in getGalleryImages
+        description: Replace the object-only filter in getGalleryImages with a normalizer that maps string items to { id, src } and passes through valid { id, src } objects, dropping everything else. The fetch call and GalleryImage type stay as they are.
+        depends_on: []
+        touches:
+          - utils/getGalleryImages.ts
+        acceptance_criteria:
+          - "A string item is mapped to { id: <the string with everything from the first '?' onward removed>, src: <the original string> }"
+          - "An object item with a string id and a non-empty string src is kept unchanged"
+          - "Empty strings, null, numbers, and objects lacking a string id or non-empty string src are dropped"
+          - "A non-array response body still yields an empty array"
+          - "The POST request still sends JSON body { type: 'gallery', username: process.env.NEXT_PUBLIC_ARTIST_USERNAME } to process.env.NEXT_PUBLIC_FORM_ENDPOINT and still throws when res.ok is false"
+          - "The function's return type is still Promise<GalleryImage[]> imported from @/types/Gallery"
+  - id: S2
+    title: Render backend images on the gallery page
+    description: app/gallery/page.tsx renders the GalleryPage component instead of the hardcoded image list.
+    tasks:
+      - id: S2.1
+        title: Wire app/gallery/page.tsx to GalleryPage
+        description: Rewrite page.tsx to render GalleryPage from @/components/GalleryPage/GalleryPage with no hardcoded array.
+        depends_on: [S1.1]
+        touches:
+          - app/gallery/page.tsx
+        acceptance_criteria:
+          - "app/gallery/page.tsx imports GalleryPage from @/components/GalleryPage/GalleryPage and its default export returns <GalleryPage />"
+          - "The hardcoded images array of /static/images/portfolio-*.jpg paths is gone from app/gallery/page.tsx"
+          - "app/gallery/page.tsx no longer imports ./Gallery.module.scss or ImageContainer"
